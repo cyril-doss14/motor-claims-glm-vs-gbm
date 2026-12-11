@@ -1,0 +1,23 @@
+{
+  "test_policies": 135633,
+  "scores": [
+    {
+      "model": "Mean rate only",
+      "deviance": 0.6268709969995048,
+      "gini": 0.0,
+      "pred_claims": 7199.0260194237
+    },
+    {
+      "model": "GLM (Poisson)",
+      "deviance": 0.593122868926423,
+      "gini": 0.3064767604276204,
+      "pred_claims": 7186.977066834712
+    },
+    {
+      "model": "LightGBM (Poisson)",
+      "deviance": 0.5718369016791327,
+      "gini": 0.3605292586377722,
+      "pred_claims": 7208.89672097083
+    }
+  ]
+}

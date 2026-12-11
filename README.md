@@ -31,7 +31,19 @@ make test
 ## Results
 
 <!-- RESULTS:START -->
-_Run `make run` to fill this section with your numbers._
+### Results
+
+Test set: 135,633 policies, 71,600 exposure-years, 7,224 claims.
+
+| model              |   deviance |   gini |   pred_claims |   actual_claims |
+|:-------------------|-----------:|-------:|--------------:|----------------:|
+| Mean rate only     |     0.6269 | 0.0000 |     7199.0260 |            7224 |
+| GLM (Poisson)      |     0.5931 | 0.3065 |     7186.9771 |            7224 |
+| LightGBM (Poisson) |     0.5718 | 0.3605 |     7208.8967 |            7224 |
+
+Lower Poisson deviance is better; a higher Gini means the model separates low- and high-risk drivers better. Predicted claims close to actual claims means the model is balanced overall.
+
+![lift](results/lift.png)
 <!-- RESULTS:END -->
 
 ## The trade-off
