@@ -1,0 +1,39 @@
+# Claims pricing: Poisson GLM against gradient boosting
+
+Motor insurers price risk by modelling **claim frequency**. The industry standard is a Poisson GLM; gradient boosting often ranks risk better but is harder to explain and file. This project fits both on 678,013 real French motor policies and compares them the way a pricing team would.
+
+## Data
+
+`freMTPL2freq` from the R package *CASdatasets*, on OpenML (id 41214), downloaded automatically. One row per policy: exposure (years insured), number of claims, driver age, vehicle age, power, brand and fuel, bonus-malus, area, region and population density. As is standard for this dataset, exposure is capped at 1 year and claims at 4.
+
+## Models
+
+- **Poisson GLM** with frequency = claims / exposure, weighted by exposure. Ages and power are binned into deciles, density and bonus-malus are logged, and categoricals are one-hot encoded.
+- **LightGBM** with a Poisson objective, the same target and weights, and native categoricals.
+- **Mean rate**: a no-model baseline.
+
+## How they're compared
+
+- **Mean Poisson deviance** (exposure-weighted) on a 20% hold-out: overall fit.
+- **Gini** from the ordered Lorenz curve: how well each model ranks good and bad risks.
+- **Balance**: total predicted claims against actual claims.
+- **Lift charts**: observed against predicted frequency by predicted-risk decile.
+
+## Run it
+
+```bash
+python -m venv .venv && source .venv/bin/activate
+make setup
+make run    # downloads the data, fits both models, writes results/ and updates this README
+make test
+```
+
+## Results
+
+<!-- RESULTS:START -->
+_Run `make run` to fill this section with your numbers._
+<!-- RESULTS:END -->
+
+## The trade-off
+
+If boosting wins on Gini but the GLM is close on deviance, a common path is to keep the GLM as the filed tariff and use the GBM to find interactions worth adding to it, for example driver age × vehicle power.
