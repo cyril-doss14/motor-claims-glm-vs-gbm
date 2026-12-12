@@ -17,6 +17,12 @@ A held-out comparison of a Poisson GLM and boosted trees for motor claims freque
 
 [![GitHub Actions](https://github.com/cyril-doss14/motor-claims-glm-vs-gbm/actions/workflows/ci.yml/badge.svg)](https://github.com/cyril-doss14/motor-claims-glm-vs-gbm/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB) [![MIT licence](https://img.shields.io/badge/Licence-MIT-28704A)](LICENSE)
 
+### Demo preview
+
+![Streamlit demo comparing two annual claim-frequency predictions](docs/demo.png)
+
+Install with `python -m pip install -r app/requirements.txt` and run `streamlit run app/streamlit_app.py`. The app loads the committed offline model bundle. `make run` regenerates it.
+
 ## Problem
 
 Compare a transparent actuarial baseline with a more flexible predictive model.

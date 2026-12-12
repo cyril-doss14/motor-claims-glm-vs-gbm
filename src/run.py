@@ -1,13 +1,14 @@
 import json
 from pathlib import Path
 
+import joblib
 import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from .data import load, split
+from .data import CAT, NUM, load, split
 from .metrics import deviance, gini, lift_table
 from .models import gbm, gbm_frame, glm
 from .readme import put_results
@@ -23,6 +24,14 @@ def main(df=None, write_readme=True):
     b = gbm().fit(gbm_frame(tr), tr.Freq, sample_weight=tr.Exposure)
     preds = {"GLM (Poisson)": g.predict(te), "LightGBM (Poisson)": b.predict(gbm_frame(te))}
     mean_rate = (tr.ClaimNb.sum() / tr.Exposure.sum())
+    if write_readme:
+        demo = Path("app/data")
+        demo.mkdir(parents=True, exist_ok=True)
+        joblib.dump({
+            "glm": g, "lightgbm": b, "mean_rate": float(mean_rate),
+            "categories": {c: sorted(tr[c].unique().tolist()) for c in CAT},
+            "ranges": {c: (float(tr[c].min()), float(tr[c].median()), float(tr[c].max())) for c in NUM},
+        }, demo / "models.joblib", compress=3)
     rows = [{"model": "Mean rate only", "deviance": deviance(te.Freq, [mean_rate] * len(te), te.Exposure), "gini": 0.0,
              "pred_claims": mean_rate * te.Exposure.sum()}]
     for n, p in preds.items():

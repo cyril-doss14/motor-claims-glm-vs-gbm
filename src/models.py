@@ -14,7 +14,7 @@ def glm():
     pre = ColumnTransformer([
         ("bins", KBinsDiscretizer(n_bins=10, encode="onehot", strategy="quantile", subsample=None), ["VehAge", "DrivAge", "VehPower"]),
         ("logdens", FunctionTransformer(np.log), ["Density"]),
-        ("bm", FunctionTransformer(lambda x: np.log(x)), ["BonusMalus"]),
+        ("bm", FunctionTransformer(np.log), ["BonusMalus"]),
         ("cat", OneHotEncoder(handle_unknown="ignore"), CAT),
     ])
     return make_pipeline(pre, PoissonRegressor(alpha=1e-4, max_iter=1000))
