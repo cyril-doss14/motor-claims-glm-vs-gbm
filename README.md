@@ -1,38 +1,37 @@
-# Claims pricing: Poisson GLM against gradient boosting
+# Motor Claims Frequency: GLM vs LightGBM
 
-Motor insurers price risk by modelling **claim frequency**. The industry standard is a Poisson GLM; gradient boosting often ranks risk better but is harder to explain and file. This project fits both on 678,013 real French motor policies and compares them the way a pricing team would.
+A held-out comparison of a Poisson GLM and boosted trees for motor claims frequency.
+
+## Key results
+
+<!-- KEY:START -->
+| Metric | Value |
+|---|---:|
+| Held-out policies | 135,633 |
+| Poisson GLM deviance | 0.593 |
+| LightGBM deviance | 0.572 |
+| LightGBM Gini | 0.361 |
+<!-- KEY:END -->
+
+![Motor claims model lift and calibration plots](results/lift.png)
+
+[![GitHub Actions](https://github.com/cyril-doss14/motor-claims-glm-vs-gbm/actions/workflows/ci.yml/badge.svg)](https://github.com/cyril-doss14/motor-claims-glm-vs-gbm/actions/workflows/ci.yml) ![Python 3.11](https://img.shields.io/badge/Python-3.11-3776AB) [![MIT licence](https://img.shields.io/badge/Licence-MIT-28704A)](LICENSE)
+
+## Problem
+
+Compare a transparent actuarial baseline with a more flexible predictive model.
 
 ## Data
 
-`freMTPL2freq` from the R package *CASdatasets*, on OpenML (id 41214), downloaded automatically. One row per policy: exposure (years insured), number of claims, driver age, vehicle age, power, brand and fuel, bonus-malus, area, region and population density. As is standard for this dataset, exposure is capped at 1 year and claims at 4.
+[freMTPL2 frequency data](https://www.openml.org/d/41214) contains motor policy exposures and claim counts.
 
-## Models
+## Approach
 
-- **Poisson GLM** with frequency = claims / exposure, weighted by exposure. Ages and power are binned into deciles, density and bonus-malus are logged, and categoricals are one-hot encoded.
-- **LightGBM** with a Poisson objective, the same target and weights, and native categoricals.
-- **Mean rate**: a no-model baseline.
-
-## How they're compared
-
-- **Mean Poisson deviance** (exposure-weighted) on a 20% hold-out: overall fit.
-- **Gini** from the ordered Lorenz curve: how well each model ranks good and bad risks.
-- **Balance**: total predicted claims against actual claims.
-- **Lift charts**: observed against predicted frequency by predicted-risk decile.
-
-## Run it
-
-```bash
-python -m venv .venv && source .venv/bin/activate
-make setup
-make run    # downloads the data, fits both models, writes results/ and updates this README
-make test
-```
+Fit a mean-rate baseline, Poisson GLM and Poisson LightGBM model with exposure weights. Compare deviance, ranking and predicted-to-observed claim totals.
 
 ## Results
 
 <!-- RESULTS:START -->
-### Results
-
 Test set: 135,633 policies, 71,600 exposure-years, 7,224 claims.
 
 | model              |   deviance |   gini |   pred_claims |   actual_claims |
@@ -42,10 +41,28 @@ Test set: 135,633 policies, 71,600 exposure-years, 7,224 claims.
 | LightGBM (Poisson) |     0.5718 | 0.3605 |     7208.8967 |            7224 |
 
 Lower Poisson deviance is better; a higher Gini means the model separates low- and high-risk drivers better. Predicted claims close to actual claims means the model is balanced overall.
-
-![lift](results/lift.png)
 <!-- RESULTS:END -->
 
-## The trade-off
+## What I'd do next
 
-If boosting wins on Gini but the GLM is close on deviance, a common path is to keep the GLM as the filed tariff and use the GBM to find interactions worth adding to it, for example driver age × vehicle power.
+Test ranking and calibration on a separate portfolio and inspect stability across risk segments.
+
+## How to run
+
+The run fetches freMTPL2 on first use.
+
+```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
+make setup
+make run
+make test
+```
+
+Metrics and charts go to `results/`. Runs update the results in this README.
+
+## What I learned
+
+- I account for policy exposure when comparing claim frequency.
+- I check totals as well as ranking metrics.
+- I keep the GLM baseline so the value of added complexity is visible.
